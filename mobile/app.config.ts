@@ -8,5 +8,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   scheme: 'upang-delivers',
   userInterfaceStyle: 'automatic',
-  plugins: ['expo-router', 'expo-secure-store'],
+  plugins: ['expo-router', 'expo-secure-store', 'expo-asset'],
 });

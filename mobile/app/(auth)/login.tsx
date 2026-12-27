@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { LoginScreen } from '@/features/auth/screens/LoginScreen';
 
-export default function LoginScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Login — Upang Delivers</Text>
-    </View>
-  );
+export default function LoginRoute() {
+  return <LoginScreen />;
 }

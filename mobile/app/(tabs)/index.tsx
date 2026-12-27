@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { BrowseErrandsScreen } from '@/features/errands/screens/BrowseErrandsScreen';
 
-export default function HomeScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Upang Delivers — Home Feed</Text>
-    </View>
-  );
+export default function BrowseErrandsRoute() {
+  return <BrowseErrandsScreen />;
 }

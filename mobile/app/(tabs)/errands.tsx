@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { MyGigsScreen } from '@/features/errands/screens/MyGigsScreen';
 
-export default function ErrandsScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>My Errands & Runner Jobs</Text>
-    </View>
-  );
+export default function MyGigsRoute() {
+  return <MyGigsScreen />;
 }
