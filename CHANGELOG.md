@@ -23,6 +23,8 @@ All notable changes to this project are documented in this file.
   - Created `.agents/skills/expo-sdk-maintenance/SKILL.md` for Expo SDK upgrades and dependency troubleshooting.
 
 ### Changed
+- **Documentation (`README.md`)**:
+  - Expanded `README.md` with prerequisites, step-by-step mobile and backend setup instructions, `.env` local IP guidance for Expo Go, project structure overview, and troubleshooting tips.
 - **Expo SDK 58 Upgrade (`mobile/`)**:
   - Upgraded `expo` (`^58.1.5`), `react` (`19.3.0`), `react-native` (`0.88.2`), `expo-router` (`~58.1.2`), and `typescript` (`~6.0.3`).
   - Installed required `expo-router` peer dependencies (`expo-asset`, `expo-linking`, `expo-constants`, `@expo/vector-icons`) and added `expo-asset` to `app.config.ts` `plugins`.
