@@ -7,7 +7,13 @@ description: Architecture, Expo SDK 58, and TypeScript conventions for Upang Del
 ## Monorepo Layout
 - `mobile/` — React Native (Expo SDK 58, Expo Router, TypeScript 6.0)
 - `backend/` — Node.js, Express, TypeScript, MongoDB Atlas, Socket.io
+- `web/` — Optional web app (if added by a collaborator, place all web files here — **never** at the repository root)
 - `docs/` — Architecture, API spec, database schema, and user guide
+
+## Collaborator & Web App Rules
+- **Isolation**: Keep `web/` completely self-contained with its own `package.json`, dependencies, and build config; do not modify `mobile/` or `backend/` unless integrating shared API contracts.
+- **Ports & Ignores**: Avoid dev ports `5000` (`backend/`) and `8081` (`mobile/`). Add any framework-specific build folders (e.g., `.next/`) to `.gitignore`.
+- **Branching**: Work on a feature branch (e.g., `feat/web`) rather than pushing directly to `main` to avoid merge conflicts on root files (`README.md`, `CHANGELOG.md`, `.gitignore`).
 
 ## Mobile (`mobile/`) Conventions
 - **Thin Routes**: Keep files in `mobile/app/` as thin route wrappers that import screens from `mobile/src/features/<feature>/screens/`.

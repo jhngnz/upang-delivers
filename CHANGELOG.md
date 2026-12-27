@@ -23,6 +23,8 @@ All notable changes to this project are documented in this file.
   - Created `.agents/skills/expo-sdk-maintenance/SKILL.md` for Expo SDK upgrades and dependency troubleshooting.
 
 ### Changed
+- **Workspace Rules (`AGENTS.md`)**:
+  - Added collaborator and `web/` monorepo isolation rules to `AGENTS.md`.
 - **Documentation (`README.md`)**:
   - Expanded `README.md` with prerequisites, step-by-step mobile and backend setup instructions, `.env` local IP guidance for Expo Go, project structure overview, and troubleshooting tips.
 - **Expo SDK 58 Upgrade (`mobile/`)**:
