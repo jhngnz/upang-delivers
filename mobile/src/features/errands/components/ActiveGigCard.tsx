@@ -1,61 +1,103 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { COLORS, RADIUS } from '@/constants/theme';
-import { ActiveGigItem } from '../types';
+import { Image } from 'expo-image';
+import { Badge, BadgeTone } from '@/components/ui/Badge';
+import { Icon } from '@/components/ui/Icon';
+import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
+
+export interface ActiveGigCardPerson {
+  name: string;
+  time?: string;
+  rating?: number;
+}
 
 interface ActiveGigCardProps {
-  gig: ActiveGigItem;
-  onMessageClient?: (id: string) => void;
-  onCompleteGig?: (id: string) => void;
+  badgeLabel: string;
+  badgeTone?: BadgeTone;
+  title: string;
+  deliverTo?: string;
+  reward: number;
+  rewardStruck?: boolean;
+  clockLine?: string;
+  plainMetaLine?: string;
+  person?: ActiveGigCardPerson;
+  footer?: React.ReactNode;
 }
 
 export function ActiveGigCard({
-  gig,
-  onMessageClient,
-  onCompleteGig,
+  badgeLabel,
+  badgeTone = 'success',
+  title,
+  deliverTo,
+  reward,
+  rewardStruck = false,
+  clockLine,
+  plainMetaLine,
+  person,
+  footer,
 }: ActiveGigCardProps) {
   return (
     <View style={styles.card}>
-      <Badge label={gig.status} />
-
-      <Text style={styles.title}>{gig.title}</Text>
-
-      <View style={styles.metaList}>
-        <View style={styles.metaRow}>
-          <Ionicons
-            name="location-outline"
-            size={14}
-            color={COLORS.placeholder}
-          />
-          <Text style={styles.metaText}>To: {gig.deliverTo}</Text>
+      <View style={styles.headerRow}>
+        <View style={styles.headerLeft}>
+          <Badge label={badgeLabel} tone={badgeTone} />
+          <Text style={styles.title}>{title}</Text>
+          {deliverTo ? (
+            <View style={styles.metaRow}>
+              <Icon
+                source={require('@assets/icons/pin.svg')}
+                width={9}
+                height={12}
+              />
+              <Text style={styles.metaText}>To: {deliverTo}</Text>
+            </View>
+          ) : null}
         </View>
-        <View style={styles.metaRow}>
-          <Ionicons name="time-outline" size={14} color={COLORS.placeholder} />
-          <Text style={styles.metaText}>Posted {gig.postedAgo}</Text>
-        </View>
+
+        <Text
+          style={[
+            styles.reward,
+            rewardStruck && styles.rewardStruck,
+          ]}
+        >
+          ₱{reward}
+        </Text>
       </View>
 
-      {gig.status === 'In Progress' && (
-        <View style={styles.actions}>
-          <Button
-            label="Message Client"
-            variant="outline"
-            onPress={() => onMessageClient?.(gig.id)}
-            style={styles.actionBtn}
-            textStyle={styles.actionBtnText}
-          />
-          <Button
-            label="Complete Gig"
-            variant="forest"
-            onPress={() => onCompleteGig?.(gig.id)}
-            style={styles.actionBtn}
-            textStyle={styles.actionBtnText}
-          />
+      {clockLine ? (
+        <View style={styles.metaRow}>
+          <Icon source={require('@assets/icons/clock.svg')} size={12} />
+          <Text style={styles.metaText}>{clockLine}</Text>
         </View>
-      )}
+      ) : null}
+
+      {plainMetaLine ? (
+        <Text style={styles.plainMeta}>{plainMetaLine}</Text>
+      ) : null}
+
+      {person ? (
+        <View style={styles.personFooter}>
+          <View style={styles.personLeft}>
+            <View style={styles.personAvatarWrap}>
+              <Image
+                source={require('@assets/images/avatar-runner.png')}
+                style={styles.personAvatar}
+                contentFit="cover"
+              />
+            </View>
+            <Text style={styles.personText}>
+              {person.time ? `${person.name} • ${person.time}` : person.name}
+            </Text>
+          </View>
+          {typeof person.rating === 'number' ? (
+            <Text style={styles.personRating}>
+              {person.rating.toFixed(1)} ★
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {footer ? <View style={styles.footerWrap}>{footer}</View> : null}
     </View>
   );
 }
@@ -66,17 +108,36 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.border,
-    padding: 16,
+    padding: 17,
+    gap: 12,
+    boxShadow: SHADOWS.soft,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: 10,
   },
-  title: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.text,
-    lineHeight: 22,
-  },
-  metaList: {
+  headerLeft: {
+    flex: 1,
     gap: 4,
+  },
+  title: {
+    fontFamily: FONTS.wixSemi,
+    fontSize: 16,
+    lineHeight: 22,
+    color: COLORS.text,
+  },
+  reward: {
+    fontFamily: FONTS.wixBold,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.15,
+    color: COLORS.forest,
+  },
+  rewardStruck: {
+    color: COLORS.textSecondary,
+    textDecorationLine: 'line-through',
   },
   metaRow: {
     flexDirection: 'row',
@@ -84,20 +145,58 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
+    fontFamily: FONTS.inter,
     fontSize: 12,
+    lineHeight: 16,
     color: COLORS.placeholder,
   },
-  actions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  actionBtn: {
-    flex: 1,
-    paddingVertical: 12,
-  },
-  actionBtnText: {
+  plainMeta: {
+    fontFamily: FONTS.radio,
     fontSize: 12,
-    fontWeight: '600',
+    lineHeight: 16,
+    letterSpacing: 0.1,
+    color: COLORS.placeholder,
+  },
+  personFooter: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingTop: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  personLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  personAvatarWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: RADIUS.full,
+    borderWidth: 1.2,
+    borderColor: COLORS.avatarRing,
+    overflow: 'hidden',
+  },
+  personAvatar: {
+    width: '100%',
+    height: '100%',
+  },
+  personText: {
+    fontFamily: FONTS.radio,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.1,
+    color: COLORS.textSecondary,
+  },
+  personRating: {
+    fontFamily: FONTS.radioSemi,
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 0.4,
+    color: COLORS.forest,
+  },
+  footerWrap: {
+    width: '100%',
   },
 });

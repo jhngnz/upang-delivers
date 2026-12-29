@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 
-export default function ProfileScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Student Profile & Ratings</Text>
-    </View>
-  );
+export default function ProfileRoute() {
+  return <ProfileScreen />;
 }

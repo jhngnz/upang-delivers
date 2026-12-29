@@ -1,36 +1,44 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image, ImageSource } from 'expo-image';
+import { Icon } from '@/components/ui/Icon';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 
 interface AppHeaderProps {
   title: string;
+  icon?: ImageSource | number;
+  avatar?: ImageSource | number;
 }
 
-export function AppHeader({ title }: AppHeaderProps) {
+export function AppHeader({
+  title,
+  icon = require('@assets/icons/runner.svg'),
+  avatar = require('@assets/images/avatar-runner.png'),
+}: AppHeaderProps) {
   return (
     <View style={styles.header}>
       <View style={styles.left}>
         <View style={styles.iconBox}>
-          <Ionicons name="walk" size={18} color={COLORS.white} />
+          <Icon source={icon} size={16} />
         </View>
         <Text style={styles.title}>{title}</Text>
       </View>
-      <Image
-        source={require('@assets/images/avatar-runner.png')}
-        style={styles.avatar}
-      />
+      <View style={styles.avatarWrap}>
+        <Image source={avatar} style={styles.avatar} contentFit="cover" />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
+    height: 65,
     backgroundColor: COLORS.headerSurface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
+    paddingBottom: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -49,15 +57,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
+    fontFamily: FONTS.wixSemi,
     fontSize: 16,
-    fontWeight: '600',
+    lineHeight: 22,
     color: COLORS.text,
   },
-  avatar: {
+  avatarWrap: {
     width: 40,
     height: 40,
     borderRadius: RADIUS.full,
     borderWidth: 2,
     borderColor: COLORS.avatarRing,
+    overflow: 'hidden',
+  },
+  avatar: {
+    width: '100%',
+    height: '100%',
   },
 });

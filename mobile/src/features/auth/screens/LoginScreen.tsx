@@ -10,11 +10,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
-import { COLORS, RADIUS, SPACING } from '@/constants/theme';
+import { Icon } from '@/components/ui/Icon';
+import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
+import { useRole, UserRole } from '../hooks/useRole';
 
 export function LoginScreen() {
+  const { role: roleParam } = useLocalSearchParams<{ role?: string }>();
+  const { setRole } = useRole();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -27,15 +33,16 @@ export function LoginScreen() {
       return;
     }
     setErrorMsg(null);
-    router.replace('/(tabs)');
+    const resolvedRole: UserRole =
+      roleParam === 'client' ? 'client' : 'delivery';
+    setRole(resolvedRole);
+    router.replace(resolvedRole === 'client' ? '/(tabs)/post' : '/(tabs)');
   };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={18} color={COLORS.forestDark} />
-        </Pressable>
+        <BackButton />
         <Text style={styles.topBarTitle}>Upang Delivers</Text>
         <View style={styles.topBarSpacer} />
       </View>
@@ -52,66 +59,81 @@ export function LoginScreen() {
             </Text>
           </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>PHINMA STUDENT EMAIL</Text>
-            <TextInput
-              value={email}
-              onChangeText={setEmail}
-              placeholder="john.upang@phinmaed.com"
-              placeholderTextColor={COLORS.placeholder}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              style={styles.input}
+          <View style={styles.fields}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>PHINMA STUDENT EMAIL</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="john.upang@phinmaed.com"
+                placeholderTextColor={COLORS.placeholder}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={styles.input}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>PASSWORD</Text>
+              <View style={styles.passwordWrap}>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="••••••••"
+                  placeholderTextColor={COLORS.placeholder}
+                  secureTextEntry={!showPassword}
+                  style={[styles.input, styles.passwordInput]}
+                />
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  style={styles.eyeBtn}
+                >
+                  {showPassword ? (
+                    <Ionicons
+                      name="eye-outline"
+                      size={18}
+                      color={COLORS.textSubtle}
+                    />
+                  ) : (
+                    <Icon
+                      source={require('@assets/icons/eye-off.svg')}
+                      width={17.168}
+                      height={13.735}
+                    />
+                  )}
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.optionsRow}>
+              <Pressable
+                onPress={() => setRememberMe((prev) => !prev)}
+                style={styles.rememberRow}
+              >
+                <View
+                  style={[styles.checkbox, rememberMe && styles.checkboxChecked]}
+                >
+                  {rememberMe && (
+                    <Ionicons name="checkmark" size={12} color={COLORS.white} />
+                  )}
+                </View>
+                <Text style={styles.rememberText}>Remember me</Text>
+              </Pressable>
+
+              <Pressable onPress={() => {}}>
+                <Text style={styles.forgotText}>Forgot Password?</Text>
+              </Pressable>
+            </View>
+
+            <Button
+              label="Log In"
+              onPress={handleLogin}
+              style={styles.loginBtn}
+              textStyle={styles.loginBtnText}
             />
           </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>PASSWORD</Text>
-            <View style={styles.passwordWrap}>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="••••••••"
-                placeholderTextColor={COLORS.placeholder}
-                secureTextEntry={!showPassword}
-                style={[styles.input, styles.passwordInput]}
-              />
-              <Pressable
-                onPress={() => setShowPassword((prev) => !prev)}
-                style={styles.eyeBtn}
-              >
-                <Ionicons
-                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                  size={20}
-                  color={COLORS.textSubtle}
-                />
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.optionsRow}>
-            <Pressable
-              onPress={() => setRememberMe((prev) => !prev)}
-              style={styles.rememberRow}
-            >
-              <View
-                style={[styles.checkbox, rememberMe && styles.checkboxChecked]}
-              >
-                {rememberMe && (
-                  <Ionicons name="checkmark" size={12} color={COLORS.white} />
-                )}
-              </View>
-              <Text style={styles.rememberText}>Remember me</Text>
-            </Pressable>
-
-            <Pressable onPress={() => {}}>
-              <Text style={styles.forgotText}>Forgot Password?</Text>
-            </Pressable>
-          </View>
-
-          <Button label="Log In" onPress={handleLogin} style={styles.loginBtn} />
-
-          {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
+          {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
         </View>
 
         <Text style={styles.policyText}>
@@ -133,25 +155,16 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: RADIUS.xl,
     borderBottomRightRadius: RADIUS.xl,
     paddingTop: 48,
-    paddingBottom: 18,
-    paddingHorizontal: SPACING.lg,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.forestDark,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   topBarTitle: {
-    fontSize: 22,
-    fontWeight: '600',
+    fontFamily: FONTS.alan,
+    fontSize: 24,
+    lineHeight: 32,
     color: COLORS.white,
   },
   topBarSpacer: {
@@ -159,46 +172,57 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 28,
-    paddingVertical: 24,
+    paddingHorizontal: 27.5,
+    paddingVertical: 20,
     justifyContent: 'space-between',
   },
   formWrap: {
     flex: 1,
     justifyContent: 'center',
-    gap: 18,
+    maxWidth: 330,
+    width: '100%',
+    alignSelf: 'center',
   },
   headingGroup: {
     gap: 6,
-    marginBottom: 4,
+    marginBottom: 20.6,
   },
   heading: {
-    fontSize: 28,
-    fontWeight: '600',
+    fontFamily: FONTS.alanMedium,
+    fontSize: 30.903,
+    lineHeight: 34.336,
     color: COLORS.textAlt,
   },
   subheading: {
-    fontSize: 15,
+    fontFamily: FONTS.arimo,
+    fontSize: 15.451,
+    lineHeight: 25.108,
     color: COLORS.textSubtle,
-    lineHeight: 22,
+  },
+  fields: {
+    gap: 20.6,
   },
   fieldGroup: {
-    gap: 8,
+    gap: 9.442,
+    paddingTop: 4.292,
   },
   label: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONTS.arimoBold,
+    fontSize: 10.301,
+    lineHeight: 13.735,
+    letterSpacing: 0.515,
     color: COLORS.textMuted,
-    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   input: {
     backgroundColor: COLORS.white,
-    borderWidth: 1,
+    borderWidth: 0.858,
     borderColor: COLORS.borderSubtle,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 15,
-    fontSize: 14,
+    borderRadius: 13.735,
+    paddingHorizontal: 18.026,
+    paddingVertical: 17.168,
+    fontFamily: FONTS.arimo,
+    fontSize: 13.735,
     color: COLORS.text,
   },
   passwordWrap: {
@@ -206,11 +230,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   passwordInput: {
-    paddingRight: 46,
+    paddingRight: 48,
   },
   eyeBtn: {
     position: 'absolute',
-    right: 14,
+    right: 17.6,
     padding: 4,
   },
   optionsRow: {
@@ -221,14 +245,14 @@ const styles = StyleSheet.create({
   rememberRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6.867,
   },
   checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 3,
-    borderWidth: 1,
-    borderColor: '#767676',
+    width: 17.168,
+    height: 17.168,
+    borderRadius: 2.146,
+    borderWidth: 0.858,
+    borderColor: COLORS.checkboxBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -237,27 +261,40 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   rememberText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONTS.arimoBold,
+    fontSize: 12.018,
+    lineHeight: 17.168,
     color: COLORS.textMuted,
   },
   forgotText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONTS.arimoBold,
+    fontSize: 12.018,
+    lineHeight: 17.168,
     color: COLORS.primary,
   },
   loginBtn: {
-    marginTop: 6,
-    paddingVertical: 16,
-    borderRadius: 14,
+    marginTop: 15,
+    paddingVertical: 17.168,
+    borderRadius: 13.735,
+    boxShadow: SHADOWS.loginCta,
+  },
+  loginBtnText: {
+    fontFamily: FONTS.arimoBold,
+    fontSize: 17.168,
+    lineHeight: 24.035,
   },
   errorText: {
-    fontSize: 12,
-    color: COLORS.error,
+    fontFamily: FONTS.alanLight,
+    fontSize: 10,
+    lineHeight: 34.336,
+    letterSpacing: 5,
+    color: COLORS.red,
     textAlign: 'center',
   },
   policyText: {
-    fontSize: 10,
+    fontFamily: FONTS.arimo,
+    fontSize: 8.584,
+    lineHeight: 13.949,
     color: COLORS.textFooter,
     textAlign: 'center',
   },

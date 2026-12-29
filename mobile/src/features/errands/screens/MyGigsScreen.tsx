@@ -1,45 +1,49 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/layout/AppHeader';
-import { COLORS, RADIUS, SPACING } from '@/constants/theme';
+import { Button } from '@/components/ui/Button';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { ActiveGigCard } from '../components/ActiveGigCard';
+import { ReportIssueSheet } from '../components/ReportIssueSheet';
+import { MOCK_DELIVERER_GIGS } from '../mockData';
 import { ActiveGigItem } from '../types';
 
-type GigTab = 'active' | 'completed' | 'payouts';
-
-const MOCK_GIGS: ActiveGigItem[] = [
-  {
-    id: '101',
-    title: 'Buy 2 Siomai Rice from Food Court',
-    status: 'In Progress',
-    deliverTo: 'PTC Building, Maclab Room',
-    postedAgo: '10m ago',
-    reward: 65,
-  },
-  {
-    id: '102',
-    title: 'Pick up Lab Manual at Bookstore',
-    status: 'In Progress',
-    deliverTo: 'CMA Building, Room 204',
-    postedAgo: '18m ago',
-    reward: 50,
-  },
-];
+type GigTab = 'active' | 'completed' | 'cancelled';
 
 export function MyGigsScreen() {
   const [activeTab, setActiveTab] = useState<GigTab>('active');
-  const [gigs, setGigs] = useState<ActiveGigItem[]>(MOCK_GIGS);
+  const [gigs, setGigs] = useState<ActiveGigItem[]>(MOCK_DELIVERER_GIGS);
+  const [reportingGig, setReportingGig] = useState<ActiveGigItem | null>(null);
 
-  const visibleGigs = gigs.filter((gig) =>
-    activeTab === 'active'
-      ? gig.status === 'In Progress'
-      : gig.status === 'Completed'
+  const activeCount = useMemo(
+    () => gigs.filter((g) => g.status === 'In Progress').length,
+    [gigs]
   );
+
+  const visibleGigs = useMemo(() => {
+    if (activeTab === 'active') {
+      return gigs.filter((g) => g.status === 'In Progress');
+    }
+    if (activeTab === 'completed') {
+      return gigs.filter((g) => g.status === 'Completed');
+    }
+    return gigs.filter((g) => g.status === 'Cancelled');
+  }, [gigs, activeTab]);
 
   const handleComplete = (id: string) => {
     setGigs((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, status: 'Completed' } : g))
+      prev.map((g) =>
+        g.id === id
+          ? {
+              ...g,
+              status: 'Completed',
+              completedAt: 'Just now',
+              counterpart: g.counterpart ?? { name: 'Steve Rogers', rating: 5.0 },
+            }
+          : g
+      )
     );
   };
 
@@ -48,47 +52,118 @@ export function MyGigsScreen() {
       <AppHeader title="My Gigs" />
 
       <View style={styles.tabsWrap}>
-        <View style={styles.tabsContainer}>
-          {(
-            [
-              { id: 'active', label: `Active (${gigs.filter((g) => g.status === 'In Progress').length})` },
-              { id: 'completed', label: 'Completed' },
-              { id: 'payouts', label: 'Payouts' },
-            ] as const
-          ).map((tab) => {
-            const isSelected = activeTab === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                onPress={() => setActiveTab(tab.id)}
-                style={[styles.tabBtn, isSelected && styles.tabBtnActive]}
-              >
-                <Text
-                  style={[styles.tabText, isSelected && styles.tabTextActive]}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SegmentedTabs
+          activeId={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'active', label: `Active (${activeCount})` },
+            { id: 'completed', label: 'Completed' },
+            { id: 'cancelled', label: 'Cancelled' },
+          ]}
+        />
       </View>
 
-      {activeTab === 'payouts' ? (
-        <View style={styles.payoutSummary}>
-          <Text style={styles.payoutLabel}>Total Earnings</Text>
-          <Text style={styles.payoutValue}>₱{gigs.filter((g) => g.status === 'Completed').reduce((sum, g) => sum + g.reward, 0)}</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={visibleGigs}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <ActiveGigCard gig={item} onCompleteGig={handleComplete} />
-          )}
-        />
-      )}
+      <FlatList
+        data={visibleGigs}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          activeTab === 'completed' ? (
+            <View style={styles.historyHeader}>
+              <Text style={styles.historyTitle}>Recent History</Text>
+              <Text style={styles.historyRange}>Last 30 days</Text>
+            </View>
+          ) : undefined
+        }
+        renderItem={({ item }) => {
+          if (item.status === 'In Progress') {
+            return (
+              <ActiveGigCard
+                badgeLabel="In Progress"
+                badgeTone="success"
+                title={item.title}
+                deliverTo={item.deliverTo}
+                reward={item.reward}
+                clockLine={item.neededAt}
+                footer={
+                  <View style={styles.actionRow}>
+                    <Button
+                      label="Message Client"
+                      variant="outline"
+                      onPress={() => {}}
+                      style={styles.actionBtn}
+                      textStyle={styles.actionBtnText}
+                    />
+                    <Button
+                      label="Complete Gig"
+                      variant="forest"
+                      onPress={() => handleComplete(item.id)}
+                      style={styles.actionBtn}
+                      textStyle={styles.actionBtnText}
+                    />
+                  </View>
+                }
+              />
+            );
+          }
+
+          if (item.status === 'Completed') {
+            return (
+              <ActiveGigCard
+                badgeLabel="Completed"
+                badgeTone="success"
+                title={item.title}
+                deliverTo={item.deliverTo}
+                reward={item.reward}
+                person={
+                  item.counterpart
+                    ? {
+                        name: item.counterpart.name,
+                        time: item.completedAt,
+                        rating: item.counterpart.rating,
+                      }
+                    : undefined
+                }
+              />
+            );
+          }
+
+          return (
+            <ActiveGigCard
+              badgeLabel="Cancelled"
+              badgeTone="neutral"
+              title={item.title}
+              reward={item.reward}
+              rewardStruck
+              plainMetaLine={`Cancelled by ${item.cancelledBy ?? 'Requester'} • ${item.cancelledAt ?? ''}`}
+              footer={
+                item.canReport ? (
+                  <Pressable
+                    onPress={() => setReportingGig(item)}
+                    style={({ pressed }) => [
+                      styles.reportBtn,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.reportBtnText}>Report an Issue</Text>
+                  </Pressable>
+                ) : undefined
+              }
+            />
+          );
+        }}
+      />
+
+      <ReportIssueSheet
+        visible={reportingGig !== null}
+        onClose={() => setReportingGig(null)}
+        variant="deliverer"
+        errandSummary={
+          reportingGig
+            ? `${reportingGig.title} • Cancelled ${reportingGig.cancelledAt ?? ''}`
+            : undefined
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -99,56 +174,67 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.mintBg,
   },
   tabsWrap: {
-    paddingHorizontal: SPACING.md,
-    paddingTop: 12,
-  },
-  tabsContainer: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: COLORS.forest,
-    borderRadius: RADIUS.md,
-    padding: 4,
-    gap: 4,
-  },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  tabBtnActive: {
-    backgroundColor: COLORS.white,
-  },
-  tabText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  tabTextActive: {
-    color: COLORS.text,
+    paddingHorizontal: 21,
+    paddingTop: 10,
   },
   listContent: {
-    padding: SPACING.md,
-    gap: 12,
+    paddingHorizontal: 21,
+    paddingTop: 10,
+    paddingBottom: 20,
+    gap: 10,
   },
-  payoutSummary: {
-    margin: SPACING.md,
-    padding: 20,
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+  historyHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    marginBottom: 2,
   },
-  payoutLabel: {
-    fontSize: 13,
+  historyTitle: {
+    fontFamily: FONTS.wixSemi,
+    fontSize: 16,
+    lineHeight: 22,
+    color: COLORS.text,
+  },
+  historyRange: {
+    fontFamily: FONTS.radioSemi,
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 0.4,
     color: COLORS.textSecondary,
-    fontWeight: '600',
   },
-  payoutValue: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.forest,
+  actionRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionBtn: {
+    flex: 1,
+    paddingTop: 14,
+    paddingBottom: 12,
+    paddingHorizontal: 10,
+    borderRadius: RADIUS.md,
+  },
+  actionBtnText: {
+    fontFamily: FONTS.radioSemi,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.25,
+  },
+  reportBtn: {
+    height: 30,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportBtnText: {
+    fontFamily: FONTS.radioSemi,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.25,
+    color: COLORS.red,
+  },
+  pressed: {
+    opacity: 0.8,
   },
 });

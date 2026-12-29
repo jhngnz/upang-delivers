@@ -1,8 +1,9 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Button } from '@/components/ui/Button';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { Icon } from '@/components/ui/Icon';
+import { COLORS, FONTS, RADIUS, SHADOWS } from '@/constants/theme';
 import { ErrandItem } from '../types';
 
 interface ErrandCardProps {
@@ -20,45 +21,56 @@ export function ErrandCard({
     <View style={styles.card}>
       <View style={styles.topRow}>
         <View style={styles.userRow}>
-          <Image
-            source={require('@assets/images/avatar-client.png')}
-            style={styles.avatar}
-          />
+          <View style={styles.avatarWrap}>
+            <Image
+              source={require('@assets/images/avatar-client.png')}
+              style={styles.avatar}
+              contentFit="cover"
+            />
+          </View>
           <View>
             <Text style={styles.userName}>{errand.requesterName}</Text>
             <View style={styles.ratingRow}>
-              <Ionicons name="star" size={11} color="#F59E0B" />
-              <Text style={styles.ratingText}>
-                {errand.requesterRating.toFixed(1)}
-              </Text>
+              <View style={styles.starGroup}>
+                <Icon
+                  source={require('@assets/icons/star.svg')}
+                  width={11}
+                  height={10}
+                />
+                <Text style={styles.ratingText}>
+                  {errand.requesterRating.toFixed(1)}
+                </Text>
+              </View>
+              <Text style={styles.postedAgo}>• {errand.postedAgo}</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.rewardBox}>
-          <Text style={styles.rewardLabel}>REWARD</Text>
-          <Text style={styles.rewardValue}>₱{errand.reward}</Text>
-        </View>
+        <Text style={styles.rewardValue}>₱{errand.reward}</Text>
       </View>
 
       <Text style={styles.title}>{errand.title}</Text>
 
       <View style={styles.metaList}>
         <View style={styles.metaRow}>
-          <Ionicons
-            name="location-outline"
-            size={14}
-            color={COLORS.textSecondary}
-          />
-          <Text style={styles.metaText}>Deliver to: {errand.deliverTo}</Text>
+          <View style={styles.metaIconBox}>
+            <Icon
+              source={require('@assets/icons/pin-browse.svg')}
+              width={11}
+              height={14}
+            />
+          </View>
+          <Text style={styles.locationText}>{errand.deliverTo}</Text>
         </View>
         <View style={styles.metaRow}>
-          <Ionicons
-            name="time-outline"
-            size={14}
-            color={COLORS.textSecondary}
-          />
-          <Text style={styles.metaText}>Urgency: {errand.urgency}</Text>
+          <View style={styles.metaIconBox}>
+            <Icon
+              source={require('@assets/icons/clock-browse.svg')}
+              width={18}
+              height={15}
+            />
+          </View>
+          <Text style={styles.urgencyText}>{errand.urgency}</Text>
         </View>
       </View>
 
@@ -67,14 +79,14 @@ export function ErrandCard({
           label="View Details"
           variant="dark"
           onPress={() => onViewDetails?.(errand.id)}
-          style={styles.actionBtn}
+          style={styles.detailsBtn}
           textStyle={styles.actionBtnText}
         />
         <Button
           label="Accept Gig"
           variant="forest"
           onPress={() => onAcceptGig?.(errand.id)}
-          style={styles.actionBtn}
+          style={styles.acceptBtn}
           textStyle={styles.actionBtnText}
         />
       </View>
@@ -85,85 +97,124 @@ export function ErrandCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
+    borderRadius: 15.765,
+    borderWidth: 0.657,
     borderColor: COLORS.borderLight,
-    padding: 16,
-    gap: 10,
+    padding: 16.422,
+    gap: 7.882,
+    boxShadow: SHADOWS.cardBrowse,
   },
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
   userRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 7.882,
+  },
+  avatarWrap: {
+    width: 31.529,
+    height: 31.529,
+    borderRadius: RADIUS.full,
+    borderWidth: 1.314,
+    borderColor: COLORS.white,
+    overflow: 'hidden',
+    boxShadow: SHADOWS.soft,
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.full,
+    width: '100%',
+    height: '100%',
   },
   userName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.text,
+    fontFamily: FONTS.dot42Bold,
+    fontSize: 10.51,
+    lineHeight: 15.765,
+    color: COLORS.ink,
   },
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    marginTop: 1,
+    gap: 2.627,
+  },
+  starGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
   },
   ratingText: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    fontWeight: '600',
+    fontFamily: FONTS.dot42,
+    fontSize: 6.569,
+    lineHeight: 9.853,
+    color: COLORS.star,
   },
-  rewardBox: {
-    alignItems: 'flex-end',
-  },
-  rewardLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textSubtle,
-    letterSpacing: 0.5,
+  postedAgo: {
+    fontFamily: FONTS.dot42,
+    fontSize: 6.569,
+    lineHeight: 9.853,
+    color: COLORS.placeholder,
   },
   rewardValue: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.forest,
+    fontFamily: FONTS.wixBold,
+    fontSize: 20,
+    lineHeight: 21,
+    color: COLORS.primary,
+    textAlign: 'right',
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: COLORS.text,
+    fontFamily: FONTS.interBold,
+    fontSize: 11.824,
+    lineHeight: 18.392,
+    color: COLORS.ink,
+    paddingTop: 7.882,
   },
   metaList: {
-    gap: 4,
+    gap: 5.255,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7.882,
   },
-  metaText: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
+  metaIconBox: {
+    width: 20,
+    height: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  locationText: {
+    fontFamily: FONTS.inter,
+    fontSize: 9.196,
+    lineHeight: 13.137,
+    color: COLORS.grey,
+  },
+  urgencyText: {
+    fontFamily: FONTS.dot42,
+    fontSize: 9.196,
+    lineHeight: 13.137,
+    color: COLORS.slate,
   },
   actions: {
     flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
+    gap: 7.882,
+    paddingTop: 7.882,
   },
-  actionBtn: {
+  detailsBtn: {
     flex: 1,
-    paddingVertical: 11,
-    borderRadius: RADIUS.md,
+    paddingVertical: 7.882,
+    paddingHorizontal: 12,
+    borderRadius: 10.51,
+  },
+  acceptBtn: {
+    paddingVertical: 7.882,
+    paddingHorizontal: 21.02,
+    borderRadius: 10.51,
+    boxShadow: SHADOWS.acceptGig,
   },
   actionBtnText: {
-    fontSize: 12,
+    fontFamily: FONTS.dot42,
+    fontSize: 10.51,
+    lineHeight: 15.765,
   },
 });

@@ -1,25 +1,29 @@
 import React from 'react';
 import {
   Pressable,
+  StyleProp,
   StyleSheet,
   Text,
-  ViewStyle,
   TextStyle,
+  ViewStyle,
 } from 'react-native';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 
-export type ButtonVariant = 'primary' | 'forest' | 'dark' | 'outline';
+export type ButtonVariant = 'primary' | 'forest' | 'dark' | 'outline' | 'danger';
 
 interface ButtonProps {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   disabled?: boolean;
 }
 
-const VARIANT_STYLES: Record<ButtonVariant, { container: ViewStyle; text: TextStyle }> = {
+const VARIANT_STYLES: Record<
+  ButtonVariant,
+  { container: ViewStyle; text: TextStyle }
+> = {
   primary: {
     container: { backgroundColor: COLORS.primary },
     text: { color: COLORS.white },
@@ -39,6 +43,10 @@ const VARIANT_STYLES: Record<ButtonVariant, { container: ViewStyle; text: TextSt
       borderColor: COLORS.border,
     },
     text: { color: COLORS.text },
+  },
+  danger: {
+    container: { backgroundColor: COLORS.danger },
+    text: { color: COLORS.white },
   },
 };
 
@@ -78,8 +86,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
+    fontFamily: FONTS.radioSemi,
     fontSize: 14,
-    fontWeight: '700',
+    lineHeight: 20,
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.88,

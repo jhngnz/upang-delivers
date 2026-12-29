@@ -1,47 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { Chip } from '@/components/ui/Chip';
+import { Icon } from '@/components/ui/Icon';
 import {
   ERRAND_CATEGORIES,
   ErrandCategoryId,
 } from '@/constants/errandCategories';
-import { COLORS, RADIUS, SPACING } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { ErrandCard } from '../components/ErrandCard';
-import { ErrandItem } from '../types';
-
-const MOCK_ERRANDS: ErrandItem[] = [
-  {
-    id: '1',
-    title: 'Buy 2 Buko Shakes at the Student Plaza',
-    requesterName: 'Alicia Gomez',
-    requesterRating: 4.9,
-    reward: 75,
-    deliverTo: 'PTC Building - Room 302',
-    urgency: 'ASAP (within 20 mins)',
-    category: 'food',
-  },
-  {
-    id: '2',
-    title: 'Print 15 pages Capstone Manuscript (Ring Bind)',
-    requesterName: 'Marco Santos',
-    requesterRating: 4.8,
-    reward: 60,
-    deliverTo: 'CITE Building - 2nd Floor',
-    urgency: 'Before 2:00 PM',
-    category: 'printing',
-  },
-];
+import { MOCK_BROWSE_ERRANDS } from '../mockData';
 
 export function BrowseErrandsScreen() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,7 +26,7 @@ export function BrowseErrandsScreen() {
 
   const filteredErrands = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return MOCK_ERRANDS.filter((item) => {
+    return MOCK_BROWSE_ERRANDS.filter((item) => {
       const matchesCategory =
         selectedCategory === 'all' || item.category === selectedCategory;
       const matchesQuery =
@@ -67,11 +43,7 @@ export function BrowseErrandsScreen() {
 
       <View style={styles.controls}>
         <View style={styles.searchBox}>
-          <Ionicons
-            name="search-outline"
-            size={18}
-            color={COLORS.textSecondary}
-          />
+          <Icon source={require('@assets/icons/search.svg')} size={16} />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -86,20 +58,14 @@ export function BrowseErrandsScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chipsRow}
         >
-          {ERRAND_CATEGORIES.map((category) => {
-            const active = selectedCategory === category.id;
-            return (
-              <Pressable
-                key={category.id}
-                onPress={() => setSelectedCategory(category.id)}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {category.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {ERRAND_CATEGORIES.map((category) => (
+            <Chip
+              key={category.id}
+              label={category.label}
+              active={selectedCategory === category.id}
+              onPress={() => setSelectedCategory(category.id)}
+            />
+          ))}
         </ScrollView>
       </View>
 
@@ -125,8 +91,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.mintBg,
   },
   controls: {
-    paddingHorizontal: SPACING.md,
-    paddingTop: 12,
+    paddingHorizontal: 21,
+    paddingTop: 10,
     gap: 10,
   },
   searchBox: {
@@ -138,39 +104,23 @@ const styles = StyleSheet.create({
     height: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
   },
   searchInput: {
     flex: 1,
+    fontFamily: FONTS.radio,
     fontSize: 14,
-    color: COLORS.text,
+    color: COLORS.textSecondary,
   },
   chipsRow: {
-    gap: 6,
-    paddingBottom: 4,
-  },
-  chip: {
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.full,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  chipActive: {
-    backgroundColor: COLORS.forest,
-    borderColor: COLORS.forest,
-  },
-  chipText: {
-    fontSize: 14,
-    color: COLORS.text,
-  },
-  chipTextActive: {
-    color: COLORS.white,
-    fontWeight: '600',
+    gap: 4,
+    alignItems: 'center',
+    minHeight: 38,
   },
   listContent: {
-    padding: SPACING.md,
-    gap: 12,
+    paddingHorizontal: 21,
+    paddingTop: 10,
+    paddingBottom: 20,
+    gap: 10,
   },
 });

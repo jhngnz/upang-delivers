@@ -1,9 +1,5 @@
-import { View, Text } from 'react-native';
+import { Redirect } from 'expo-router';
 
-export default function CreateErrandScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Post an Errand</Text>
-    </View>
-  );
+export default function CreateErrandRoute() {
+  return <Redirect href="/(tabs)/post" />;
 }

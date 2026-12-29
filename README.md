@@ -93,4 +93,5 @@ Capstone/
 
 - **Metro bundler cache issues**: Run `npx expo start -c` in `mobile/` to clear the cache.
 - **Phone can't connect to Expo Go**: Make sure your PC and phone are on the same Wi-Fi network, or run `npx expo start --tunnel`.
-- **Missing `expo-*` module error**: Check `mobile/package.json` to ensure `expo-asset`, `expo-linking`, `expo-constants`, and `@expo/vector-icons` are installed.
+- **Missing `expo-*` module error**: Check `mobile/package.json` to ensure `expo-asset`, `expo-linking`, `expo-constants`, `expo-font`, `expo-image`, and `@expo/vector-icons` are installed.
+- **Custom fonts not rendering**: Fonts are bundled via `@expo-google-fonts/*` and loaded through `expo-font` in `mobile/src/hooks/useAppFonts.ts`; restart with `npx expo start -c` if fonts fail to load after installing packages.
